@@ -1,6 +1,6 @@
 {
   "name": "makaron-character-library-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portable character identity registry and Makaron image/video generation workflow for AI agents.",
   "author": {
     "name": "bzz0309",

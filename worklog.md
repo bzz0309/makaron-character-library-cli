@@ -28,3 +28,4 @@
 - Reserved the currently available npm package name `makaron-character-library-cli`; publishing is still pending explicit user approval and npm authentication.
 - Added `npx makaron-character-library-cli setup`, which installs the matching CLI version globally and installs `makaron-character-library` through `npx skills add --copy --global --yes`.
 - Passed Node syntax checks, npm smoke tests, official Skill validation, npm dry-pack inspection, and execution from the produced tarball. The 14.9 kB package contains no hard-coded user path.
+- Prepared version 0.1.1 so every render passes `--skill` to `makaron chat`, defaults to `makaron-character-library`, supports marketplace ID overrides, and records the selected Skill in plans, results, and asset metadata.

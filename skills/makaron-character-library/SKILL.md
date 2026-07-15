@@ -106,13 +106,15 @@ $CHARLIB validate --json
 Generate in dependency order:
 
 ```bash
-$CHARLIB render --character lin-xia --view face-closeup --download --json
+$CHARLIB render --character lin-xia --view face-closeup --makaron-skill makaron-character-library --download --json
 $CHARLIB render --character lin-xia --view full-body --download --json
 $CHARLIB render --character lin-xia --view turnaround --download --json
 $CHARLIB render --character lin-xia --view expression-grid --download --json
 $CHARLIB render --character lin-xia --view presentation-board --download --json
 $CHARLIB render --character lin-xia --view video-anchor --video-model seedance --download --json
 ```
+
+Every Makaron render must pass `--skill`. Replace `makaron-character-library` with the stable marketplace Skill ID when one is available, or set `CHARLIB_MAKARON_SKILL` in the calling environment.
 
 For a non-blocking agent, submit then resume with the returned run ID:
 

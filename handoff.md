@@ -4,6 +4,8 @@ The project now contains a public npm-ready Agent CLI and a bundled single-file 
 
 The zero-dependency Node CLI targets Node.js 18+ and follows the official `makaron-cli` package architecture. `npx makaron-character-library-cli setup` globally installs the same package version and copies the Skill with `npx skills add`. Runtime data defaults to `~/.charlib`, not the source checkout.
 
+Version 0.1.1 explicitly passes `--skill` on every Makaron render. It defaults to `makaron-character-library`; use `--makaron-skill` or `CHARLIB_MAKARON_SKILL` for a stable marketplace ID or label after marketplace publication.
+
 Next priorities:
 
 1. Obtain explicit approval for the exact GitHub changes and npm publication; neither has been published yet.

@@ -1,6 +1,6 @@
 {
   "name": "makaron-character-library-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portable character identity library and Makaron image/video CLI for AI agents",
   "type": "module",
   "bin": {

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const PACKAGE = 'makaron-character-library-cli';
 const MAKARON_VERSION = '0.13.0';
 const VIEWS = ['face-closeup', 'full-body', 'turnaround', 'expression-grid', 'presentation-board', 'video-anchor'];
@@ -202,6 +202,8 @@ function outputs(payload) {
 }
 function submit(bundle, options, images) {
   const args = ['chat', '--project', options.project || 'auto', '--json', '--background'];
+  const makaronSkill = options['makaron-skill'] || process.env.CHARLIB_MAKARON_SKILL || 'makaron-character-library';
+  args.push('--skill', makaronSkill);
   for (const image of images) args.push('--image', image);
   if (bundle.media_type === 'image') args.push('--image-model', options['image-model'] || 'openai');
   else { args.push('--video-model', options['video-model'] || 'seedance'); if (options['video-resolution'] && options['video-resolution'] !== 'auto') args.push('--video-resolution', options['video-resolution']); }
@@ -209,7 +211,7 @@ function submit(bundle, options, images) {
   args.push(`${bundle.prompt} Negative constraints: ${bundle.negative_prompt}`);
   const raw = providerJson(args, 180000);
   const body = source(raw) || {};
-  return { run_id: runId(raw), project_id: body.projectId || body.project_id, project_url: body.projectUrl || body.project_url, raw: redact(raw) };
+  return { run_id: runId(raw), project_id: body.projectId || body.project_id, project_url: body.projectUrl || body.project_url, makaron_skill: makaronSkill, raw: redact(raw) };
 }
 function waitFor(run) {
   try { runCommandWatch(run); } catch (error) { if (!(error instanceof CliError) || error.code !== 'COMMAND_FAILED') throw error; return normalizeResult(providerJson(['responses', 'get', run, '--wait', '--json'])); }
@@ -319,17 +321,18 @@ async function main() {
     if (options['image-model']) checkChoice(options['image-model'], IMAGE_MODELS, 'image-model');
     if (options['video-model']) checkChoice(options['video-model'], VIDEO_MODELS, 'video-model');
     if (options['agent-model']) checkChoice(options['agent-model'], AGENT_MODELS, 'agent-model');
-    const plan = { schema_version: '1.0', created_at: now(), character_id: record.id, view, provider: 'makaron', project: options.project || 'auto', media_type: bundle.media_type, references: images, models: { agent: options['agent-model'] || 'auto', image: bundle.media_type === 'image' ? options['image-model'] || 'openai' : null, video: bundle.media_type === 'video' ? options['video-model'] || 'seedance' : null } };
+    const makaronSkill = options['makaron-skill'] || process.env.CHARLIB_MAKARON_SKILL || 'makaron-character-library';
+    const plan = { schema_version: '1.0', created_at: now(), character_id: record.id, view, provider: 'makaron', makaron_skill: makaronSkill, project: options.project || 'auto', media_type: bundle.media_type, references: images, models: { agent: options['agent-model'] || 'auto', image: bundle.media_type === 'image' ? options['image-model'] || 'openai' : null, video: bundle.media_type === 'video' ? options['video-model'] || 'seedance' : null } };
     if (options['dry-run']) return emit({ ok: true, dry_run: true, plan, bundle });
     const submitted = submit(bundle, options, images);
     if (options['no-wait']) return emit({ ok: true, submitted: true, plan, ...submitted });
     const response = waitFor(submitted.run_id); const matching = response.outputs.filter((item) => item.type === bundle.media_type);
     if (!matching.length) fail('NO_MEDIA_OUTPUT', 'Makaron completed without returning the expected image or video', true, { run_id: submitted.run_id });
-    for (const item of matching) attach(root, record.id, view, item.url, { provider: 'makaron', model: bundle.media_type === 'video' ? options['video-model'] || 'seedance' : options['image-model'] || 'openai', project_id: response.project_id || submitted.project_id, run_id: submitted.run_id });
+    for (const item of matching) attach(root, record.id, view, item.url, { provider: 'makaron', model: bundle.media_type === 'video' ? options['video-model'] || 'seedance' : options['image-model'] || 'openai', makaron_skill: submitted.makaron_skill, project_id: response.project_id || submitted.project_id, run_id: submitted.run_id });
     const runDir = path.resolve(options['output-dir'] || './charlib-runs', record.id, view, submitted.run_id); fs.mkdirSync(runDir, { recursive: true });
     writeJson(path.join(runDir, 'plan.json'), plan); fs.writeFileSync(path.join(runDir, 'prompt_used.md'), `# Prompt used\n\n${bundle.prompt}\n\n## Negative prompt\n\n${bundle.negative_prompt}\n`); writeJson(path.join(runDir, 'response.json'), response); fs.writeFileSync(path.join(runDir, 'qc_report.md'), `# QC report\n\n- State: PASS\n- Provider status: ${response.status}\n- Output count: ${matching.length}\n- Independent identity review: recommended before production use\n`);
     const downloaded = []; if (options.download) for (let index = 0; index < matching.length; index += 1) downloaded.push(await download(matching[index].url, path.join(runDir, `${index ? `final_artifact_${index + 1}` : 'final_artifact'}${extension(matching[index])}`)));
-    return emit({ ok: true, character_id: record.id, view, run_id: submitted.run_id, project_id: response.project_id || submitted.project_id, project_url: response.project_url || submitted.project_url, status: response.status, outputs: response.outputs, downloaded, run_dir: runDir });
+    return emit({ ok: true, character_id: record.id, view, run_id: submitted.run_id, makaron_skill: submitted.makaron_skill, project_id: response.project_id || submitted.project_id, project_url: response.project_url || submitted.project_url, status: response.status, outputs: response.outputs, downloaded, run_dir: runDir });
   }
   if (command === 'wait') {
     const id = requireOption(options, 'run-id'); const response = waitFor(id); let matching = response.outputs; const attached = [];

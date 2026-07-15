@@ -10,7 +10,8 @@ const cli = path.join(root, 'bin', 'charlib.mjs');
 const fake = path.join(root, 'test', 'fake-makaron.mjs');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'charlib-node-smoke-'));
 const library = path.join(temp, 'library');
-const env = { ...process.env, MAKARON_CLI_COMMAND: `${process.execPath} ${fake}` };
+const fakeLog = path.join(temp, 'fake-makaron.jsonl');
+const env = { ...process.env, MAKARON_CLI_COMMAND: `${process.execPath} ${fake}`, MAKARON_FAKE_LOG: fakeLog };
 
 function call(args, expectedStatus = 0) {
   const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env });
@@ -32,13 +33,22 @@ try {
 
   const dry = call(['render', '--library', library, '--character', 'lin-xia', '--view', 'face-closeup', '--dry-run', '--json']);
   assert.equal(dry.bundle.media_type, 'image');
+  assert.equal(dry.plan.makaron_skill, 'makaron-character-library');
+
+  const overridden = call(['render', '--library', library, '--character', 'lin-xia', '--view', 'face-closeup', '--makaron-skill', 'marketplace-skill-id', '--dry-run', '--json']);
+  assert.equal(overridden.plan.makaron_skill, 'marketplace-skill-id');
 
   const rendered = call(['render', '--library', library, '--character', 'lin-xia', '--view', 'face-closeup', '--output-dir', path.join(temp, 'runs'), '--json']);
   assert.equal(rendered.run_id, 'run_offline_1');
+  assert.equal(rendered.makaron_skill, 'makaron-character-library');
   assert.equal(rendered.outputs[0].type, 'image');
   assert.ok(fs.existsSync(path.join(rendered.run_dir, 'plan.json')));
   assert.ok(fs.existsSync(path.join(rendered.run_dir, 'prompt_used.md')));
   assert.ok(fs.existsSync(path.join(rendered.run_dir, 'qc_report.md')));
+  const calls = fs.readFileSync(fakeLog, 'utf8').trim().split(/\r?\n/).map(JSON.parse);
+  const chat = calls.find((args) => args[0] === 'chat');
+  assert.ok(chat, 'expected a Makaron chat call');
+  assert.equal(chat[chat.indexOf('--skill') + 1], 'makaron-character-library');
 
   const shown = call(['show', '--library', library, '--character', 'lin-xia', '--json']);
   assert.equal(shown.character.assets['face-closeup'][0].run_id, 'run_offline_1');
