@@ -57,6 +57,15 @@ charlib render --character lin-xia --view presentation-board --download --json
 charlib render --character lin-xia --view video-anchor --video-model seedance --download --json
 ```
 
+Every Makaron render explicitly calls the marketplace Skill with `makaron chat --skill`. The default Skill name is `makaron-character-library`. Override it with a stable marketplace ID or label after publication:
+
+```bash
+charlib render --character lin-xia --view face-closeup \
+  --makaron-skill MARKETPLACE_SKILL_ID --json
+```
+
+Agents can also set `CHARLIB_MAKARON_SKILL` once for every render in that environment.
+
 For long jobs, submit asynchronously and resume by run ID:
 
 ```bash

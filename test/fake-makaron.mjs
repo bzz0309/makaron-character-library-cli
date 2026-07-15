@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 
+import fs from 'node:fs';
+
 const args = process.argv.slice(2);
+if (process.env.MAKARON_FAKE_LOG) fs.appendFileSync(process.env.MAKARON_FAKE_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === 'chat') {
   console.log(JSON.stringify({ runId: 'run_offline_1', projectId: 'project_offline_1' }));
 } else if (args[0] === 'responses' && args[1] === 'watch') {
