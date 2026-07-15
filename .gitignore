@@ -1,0 +1,15 @@
+.venv/
+charlib-runs/
+*.egg-info/
+__pycache__/
+*.py[cod]
+node_modules/
+*.tgz
+.DS_Store
+
+# Local compatibility prototypes; not part of the public npm CLI.
+dist/
+skill/
+src/
+tests/
+pyproject.toml

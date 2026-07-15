@@ -1,0 +1,19 @@
+{
+  "name": "makaron-character-library-cli",
+  "version": "0.1.0",
+  "description": "Portable character identity registry and Makaron image/video generation workflow for AI agents.",
+  "displayName": "Makaron Character Library",
+  "shortDescription": "Create distinct, reusable characters from any agent",
+  "longDescription": "A zero-dependency npm CLI and bundled Agent Skill for building searchable character libraries, preventing structural identity collisions, and producing consistent face, body, turnaround, expression, board, and video assets through Makaron.",
+  "author": {
+    "name": "bzz0309",
+    "url": "https://github.com/bzz0309"
+  },
+  "repository": "https://github.com/bzz0309/makaron-skill",
+  "license": "MIT",
+  "keywords": ["makaron", "character-library", "image", "video", "agent"],
+  "category": "Creative Tools",
+  "capabilities": ["character-design", "identity-consistency", "image-generation", "video-generation"],
+  "skills": "./skills/",
+  "brandColor": "#7C5CFC"
+}

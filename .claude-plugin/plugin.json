@@ -1,0 +1,11 @@
+{
+  "name": "makaron-character-library-cli",
+  "version": "0.1.0",
+  "description": "Portable character identity registry and Makaron image/video generation workflow for AI agents.",
+  "author": {
+    "name": "bzz0309",
+    "url": "https://github.com/bzz0309"
+  },
+  "repository": "https://github.com/bzz0309/makaron-skill",
+  "skills": "./skills/"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "makaron-character-library-cli",
+  "version": "0.1.0",
+  "description": "Portable character identity library and Makaron image/video CLI for AI agents",
+  "type": "module",
+  "bin": {
+    "charlib": "bin/charlib.mjs",
+    "makaron-character-library-cli": "bin/charlib.mjs"
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs",
+    "test:python": ".venv/bin/python -m unittest discover -s tests -v",
+    "pack:check": "npm pack --dry-run"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    ".codex-plugin/",
+    ".claude-plugin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "makaron",
+    "character-library",
+    "ai-agent",
+    "image-generation",
+    "video-generation",
+    "skill"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bzz0309/makaron-skill.git"
+  }
+}
